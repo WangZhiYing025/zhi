@@ -1,75 +1,91 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a2a">
-<meta name="description" content="透過國際展覽查詢平台瀏覽輔具、長照、遠距醫療與智慧醫療相關展覽。">
+<meta name="description" content="從國內外展覽查詢平台搜尋輔具、長照、遠距醫療與智慧醫療展覽，提供主題篩選與活動來源。">
 <title>照護科技展覽情報</title>
 <style>
-:root{color-scheme:light;--ink:#173532;--muted:#687b76;--paper:#f5f6f0;--line:#dce4dd;--green:#286758;--lime:#d9eb8f}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:#102a2a;color:#fff;padding:30px max(22px,calc((100% - 1160px)/2)) 38px}
-.brand{font-size:13px;letter-spacing:.12em;color:#b9d0c4}
-h1{font-size:clamp(30px,5vw,54px);line-height:1.12;letter-spacing:-.04em;margin:42px 0 12px;max-width:760px}
-.intro{color:#c4d2ca;margin:0;max-width:720px;line-height:1.7;font-size:15px}
-main{max-width:1160px;margin:auto;padding:32px 22px 64px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
-.panel h2{font-size:20px;margin:0 0 8px}.panel p{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
-.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
-.filters label{font-size:13px;font-weight:650}
-select{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:10px 12px;font:inherit;font-size:14px;min-width:200px}
-.advanced{font-size:13px;color:var(--green);font-weight:650}
-iframe{display:block;width:100%;height:1160px;border:0;border-radius:10px;background:#fff}
-.keywords{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 0}
-.keyword{background:#e8f0e9;border-radius:999px;padding:7px 11px;font-size:12px;color:var(--green)}
-.note{margin-top:20px;padding:16px 18px;background:#e9eee6;border-radius:10px;color:#566b62;font-size:12px;line-height:1.8}
-.note a,.credit a{color:var(--green);font-weight:650}
-.credit{text-align:center;color:var(--muted);font-size:12px;margin:22px 0 0}
-footer{padding:0 22px 32px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:600px){header{padding-top:22px}h1{margin-top:34px}.panel{padding:15px}iframe{height:1160px}.filters select{width:100%}}
+:root{color-scheme:light;--ink:#173532;--muted:#687b76;--paper:#f5f6f0;--card:#fff;--line:#dce4dd;--green:#286758;--lime:#d9eb8f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#102a2a;color:#fff;padding:30px max(22px,calc((100% - 1160px)/2)) 38px}.brand{font-size:13px;letter-spacing:.12em;color:#b9d0c4}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.12;letter-spacing:-.04em;margin:42px 0 12px}.intro{color:#c4d2ca;max-width:760px;line-height:1.75;margin:0}
+main{max-width:1160px;margin:auto;padding:30px 22px 64px}.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:12px;margin:0 0 15px}
+input[type=search],select{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 14px;color:var(--ink);font:inherit}
+.regions,.topics{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;cursor:pointer}.filter{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#fff;color:var(--ink);font-size:13px}.filter[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.topics .filter[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.results{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:15px 2px;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:226px;display:flex;flex-direction:column}
+.meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:13px}.badge{font-size:11px;background:#e8f0e9;color:var(--green);border-radius:5px;padding:5px 8px;font-weight:650}.loc{font-size:11px;color:var(--muted)}
+h2{font-size:17px;line-height:1.45;margin:0 0 8px}.date{color:var(--green);font-size:13px;font-weight:700;margin-bottom:7px}.venue{font-size:12px;color:var(--muted);line-height:1.5}
+.foot{margin-top:auto;padding-top:13px;display:flex;justify-content:space-between;gap:8px;border-top:1px solid #edf0eb;font-size:11px;color:var(--muted)}a{color:var(--green);font-weight:650;text-decoration:none}a:hover{text-decoration:underline}
+.empty{grid-column:1/-1;text-align:center;padding:42px;border:1px dashed #bbc9be;border-radius:14px;color:var(--muted)}
+.sourcebox{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}.sourcebox h2{margin-bottom:8px}.sourcebox p,.note{font-size:13px;line-height:1.75;color:var(--muted)}
+iframe{display:block;width:100%;height:720px;border:0;border-radius:10px;background:white}
+.note{background:#e9eee6;padding:14px 16px;border-radius:10px;margin-top:18px;color:#566b62}
+footer{text-align:center;padding:0 20px 32px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{grid-template-columns:1fr}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{min-height:200px}header{padding-top:22px}h1{margin-top:34px}.results{align-items:flex-start;gap:12px}}
 </style>
 </head>
 <body>
-<header>
- <div class="brand">CARE × HEALTH TECH / EXHIBITION RADAR</div>
- <h1>照護科技<br>展覽情報</h1>
- <p class="intro">只整理展覽資訊，不收錄新聞。瀏覽國內外輔具、長照、遠距醫療與智慧醫療相關展覽。</p>
-</header>
+<header><div class="brand">CARE × HEALTH TECH / EXHIBITION RADAR</div><h1>照護科技<br>展覽情報</h1>
+<p class="intro">從國內外展覽查詢平台搜尋展覽，只收錄輔具、長照、遠距醫療與智慧醫療相關活動。可用主題、地區與關鍵字篩選；展期及詳情以主辦單位公告為準。</p></header>
 <main>
- <section class="panel" aria-labelledby="list-title">
-  <h2 id="list-title">國際醫療與健康展覽</h2>
-  <p>清單由 GlobalExpo Hub 提供並每日更新。可按國家篩選，或使用展覽清單內的搜尋框輸入展覽名稱及主題關鍵字。</p>
-  <div class="filters">
-   <label for="country">國家／地區篩選</label>
-   <select id="country" aria-label="依國家篩選展覽">
-    <option value="">全部國家與地區</option>
-    <option value="cn">中國</option><option value="jp">日本</option><option value="kr">韓國</option>
-    <option value="us">美國</option><option value="gb">英國</option><option value="de">德國</option>
-    <option value="sg">新加坡</option><option value="th">泰國</option><option value="vn">越南</option>
-    <option value="au">澳洲</option><option value="in">印度</option><option value="ae">阿聯酋</option>
-   </select>
-   <a class="advanced" href="https://www.expoxxx.com/en/industry/medical/" target="_blank" rel="noopener noreferrer">開啟平台完整搜尋與日期篩選 ↗</a>
-  </div>
-  <iframe id="events" src="https://expoxxx.com/embed/?industry=medical&amp;n=25" title="GlobalExpo Hub 國際醫療健康展覽清單" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-  <div class="keywords" aria-label="建議搜尋關鍵字">
-   <span class="keyword">輔具：assistive / rehabilitation</span>
-   <span class="keyword">長照：long-term care / elderly care</span>
-   <span class="keyword">遠距醫療：telehealth / telemedicine</span>
-   <span class="keyword">智慧醫療：smart healthcare / digital health</span>
-  </div>
-  <aside class="note">本網站只呈現展覽資訊，不使用新聞資料。平台收錄的是代表性醫療健康展覽，未必涵蓋全部活動或把上述四個主題分開分類；搜尋關鍵字請使用清單內的搜尋框。完整日期篩選可開啟平台搜尋頁。展期與詳情請以主辦單位官方公告為準。台灣展覽若未出現在平台清單，可能是平台尚未收錄。</aside>
- </section>
- <p class="credit">展覽資料與搜尋服務：<a href="https://www.expoxxx.com/en/industry/medical/" target="_blank" rel="noopener noreferrer">GlobalExpo Hub 醫療與健康展覽目錄 ↗</a></p>
+<div class="toolbar"><input id="search" type="search" placeholder="搜尋展覽名稱、城市或展館" aria-label="搜尋展覽"><select id="sort" aria-label="展覽日期排序"><option value="asc">日期：即將舉行優先</option><option value="desc">日期：較晚舉行優先</option></select></div>
+<div class="regions" id="regions" aria-label="地區篩選"></div>
+<div class="topics" id="topics" aria-label="主題篩選"></div>
+<div class="results"><span id="count">載入展覽</span><span>資料來源為展覽查詢平台及主辦單位展覽頁</span></div>
+<section class="grid" id="list" aria-live="polite"></section>
+<aside class="note">以下是目前查詢到且展期已公告的代表性展覽，並非完整清單。國際展覽平台提供每日更新的醫療健康展覽清單，請於下方搜尋更多活動；平台資料可能不含所有國家或細分主題。</aside>
+<section class="sourcebox">
+<h2>國際展覽平台即時清單</h2>
+<p>GlobalExpo Hub 醫療健康展覽目錄由平台持續更新。可在清單內搜尋 assistive、rehabilitation、elderly care、telemedicine、digital health 等主題關鍵字。</p>
+<iframe src="https://expoxxx.com/embed/?industry=medical&amp;n=15" title="GlobalExpo Hub 即時醫療健康展覽清單" loading="lazy"></iframe>
+<p><a href="https://www.expoxxx.com/en/industry/medical/" target="_blank" rel="noopener noreferrer">開啟 GlobalExpo Hub 完整醫療健康展覽搜尋 ↗</a></p>
+<p><a href="https://www.chanchao.com.tw/expo.asp?cat=ATC" target="_blank" rel="noopener noreferrer">台灣展昭展覽檔期表：輔具暨長照 ↗</a>　·　<a href="https://www.medicaltaiwan.com.tw/zh-tw/" target="_blank" rel="noopener noreferrer">TAITRA 台灣國際醫療暨健康照護展 ↗</a></p>
+</section>
 </main>
-<footer>照護科技展覽情報 · 展覽資料由外部平台即時提供</footer>
+<footer>照護科技展覽情報 · GlobalExpo Hub 即時資料由外部平台提供</footer>
 <script>
-const country=document.getElementById("country");
-const events=document.getElementById("events");
-country.addEventListener("change",()=>{
-  const params=new URLSearchParams({industry:"medical",n:"25"});
-  if(country.value) params.set("country",country.value);
-  events.src="https://expoxxx.com/embed/?"+params.toString();
-});
+const topics={assistive:"輔具",care:"長照",telehealth:"遠距醫療",smart:"智慧醫療"};
+const events=[
+{id:"atlife27",title:"ATLife 2027 臺灣輔具暨長期照護大展",start:"2027-05-13",end:"2027-05-16",place:"台北南港展覽館一館",city:"台北",region:"tw",categories:["assistive","care","smart"],source:"展昭展覽檔期表",url:"https://www.chanchao.com.tw/expoDetail.asp?id=ATLIFE2027"},
+{id:"medicaltw27",title:"2027 台灣國際醫療暨健康照護展 MEDICAL TAIWAN",start:"2027-07-08",end:"2027-07-10",place:"台北南港展覽館一館",city:"台北",region:"tw",categories:["assistive","care","telehealth","smart"],source:"TAITRA 展覽資料",url:"https://www.medicaltaiwan.com.tw/zh-tw/menu/089055A5365EB33CD0636733C6861689/info.html"},
+{id:"dmea27",title:"DMEA 2027 數位醫療展",start:"2027-04-13",end:"2027-04-15",place:"Trade Fair Center Messe München",city:"慕尼黑",region:"intl",categories:["telehealth","smart"],source:"DMEA 展覽平台",url:"https://dmea.de/en/trade-fair/"},
+{id:"inspire27",title:"Inspire Health & Care 2027",start:"2027-04-21",end:"2027-04-22",place:"Flanders Expo",city:"根特，比利時",region:"intl",categories:["assistive","care","smart"],source:"GlobalExpo Hub",url:"https://www.expoxxx.com/en/expo/be-gent-inspire-2027/"},
+{id:"shanghai27",title:"上海國際養老、輔具及康復醫療博覽會",start:"2027-06-10",end:"2027-06-12",place:"Shanghai New International Expo Centre",city:"上海，中國",region:"intl",categories:["assistive","care"],source:"GlobalExpo Hub",url:"https://www.expoxxx.com/en/expo/cn-sniec-eldercare-2027/"},
+{id:"digitalhealth27",title:"Digital Health Show 2027",start:"2027-03-17",end:"2027-03-18",place:"Sandton Convention Centre",city:"約翰尼斯堡，南非",region:"intl",categories:["telehealth","smart"],source:"Digital Health Show 展覽平台",url:"https://digitalhealthshow.com/"},
+{id:"expoinmed27",title:"EXPOINMED 2027 醫療創新與健康科技展",start:"2027-06-15",end:"2027-06-17",place:"IFEMA Madrid",city:"馬德里，西班牙",region:"intl",categories:["telehealth","smart"],source:"IFEMA 展覽平台",url:"https://www.ifema.es/en/expoinmed"}
+];
+const state={topic:"all",region:"all",query:""};
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit"});
+function makeFilters(root,items,selected,callback){root.replaceChildren();items.forEach(([id,label])=>{const b=document.createElement("button");b.className="filter";b.textContent=label;b.setAttribute("aria-pressed",String(selected()===id));b.onclick=()=>callback(id);root.append(b)})}
+function render(){
+const q=state.query.trim().toLocaleLowerCase();
+const items=events.filter(x=>(state.topic==="all"||x.categories.includes(state.topic))&&(state.region==="all"||x.region===state.region)&&(!q||[x.title,x.city,x.place].join(" ").toLocaleLowerCase().includes(q)));
+items.sort((a,b)=>document.getElementById("sort").value==="asc"?a.start.localeCompare(b.start):b.start.localeCompare(a.start));
+document.getElementById("count").textContent="找到 "+items.length+" 場展覽";
+const list=document.getElementById("list");list.replaceChildren();
+if(!items.length){const d=document.createElement("div");d.className="empty";d.textContent="沒有符合條件的展覽，請調整篩選條件。";list.append(d);return}
+for(const x of items){
+const card=document.createElement("article");card.className="card";
+const meta=document.createElement("div");meta.className="meta";
+const badge=document.createElement("span");badge.className="badge";badge.textContent=x.categories.map(c=>topics[c]).join(" · ");
+const loc=document.createElement("span");loc.className="loc";loc.textContent=x.region==="tw"?"台灣":"國際";meta.append(badge,loc);
+const title=document.createElement("h2");title.textContent=x.title;
+const date=document.createElement("div");date.className="date";date.textContent=fmt(x.start)+" – "+fmt(x.end);
+const venue=document.createElement("div");venue.className="venue";venue.textContent=x.city+"｜"+x.place;
+const foot=document.createElement("div");foot.className="foot";const src=document.createElement("span");src.textContent=x.source;const link=document.createElement("a");link.href=x.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="查看展覽來源 ↗";foot.append(src,link);
+card.append(meta,title,date,venue,foot);list.append(card)
+}
+}
+makeFilters(document.getElementById("regions"),[["all","國內外"],["tw","台灣"],["intl","國際"]],()=>state.region,id=>{state.region=id;makeFilters(document.getElementById("regions"),[["all","國內外"],["tw","台灣"],["intl","國際"]],()=>state.region,arguments.callee);render()});
+makeFilters(document.getElementById("topics"),[["all","全部主題"],...Object.entries(topics)],()=>state.topic,id=>{state.topic=id;makeFilters(document.getElementById("topics"),[["all","全部主題"],...Object.entries(topics)],()=>state.topic,arguments.callee);render()});
+document.getElementById("search").addEventListener("input",e=>{state.query=e.target.value;render()});
+document.getElementById("sort").addEventListener("change",render);
+render();
 </script>
 </body></html>
