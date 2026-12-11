@@ -65,7 +65,7 @@ const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("zh-TW",{year:"numeric",
 function makeFilters(root,items,selected,callback){root.replaceChildren();items.forEach(([id,label])=>{const b=document.createElement("button");b.className="filter";b.textContent=label;b.setAttribute("aria-pressed",String(selected()===id));b.onclick=()=>callback(id);root.append(b)})}
 function render(){
 const q=state.query.trim().toLocaleLowerCase();
-const items=events.filter(x=>(state.topic==="all"||x.categories.includes(state.topic))&&(state.region==="all"||x.region===state.region)&&(!q||[x.title,x.city,x.place].join(" ").toLocaleLowerCase().includes(q)));
+const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Taipei"});const items=events.filter(x=>x.end>=today&&(state.topic==="all"||x.categories.includes(state.topic))&&(state.region==="all"||x.region===state.region)&&(!q||[x.title,x.city,x.place].join(" ").toLocaleLowerCase().includes(q)));
 items.sort((a,b)=>document.getElementById("sort").value==="asc"?a.start.localeCompare(b.start):b.start.localeCompare(a.start));
 document.getElementById("count").textContent="找到 "+items.length+" 場展覽";
 const list=document.getElementById("list");list.replaceChildren();
@@ -82,8 +82,9 @@ const foot=document.createElement("div");foot.className="foot";const src=documen
 card.append(meta,title,date,venue,foot);list.append(card)
 }
 }
-makeFilters(document.getElementById("regions"),[["all","國內外"],["tw","台灣"],["intl","國際"]],()=>state.region,id=>{state.region=id;makeFilters(document.getElementById("regions"),[["all","國內外"],["tw","台灣"],["intl","國際"]],()=>state.region,arguments.callee);render()});
-makeFilters(document.getElementById("topics"),[["all","全部主題"],...Object.entries(topics)],()=>state.topic,id=>{state.topic=id;makeFilters(document.getElementById("topics"),[["all","全部主題"],...Object.entries(topics)],()=>state.topic,arguments.callee);render()});
+function renderRegions(){makeFilters(document.getElementById("regions"),[["all","國內外"],["tw","台灣"],["intl","國際"]],()=>state.region,id=>{state.region=id;renderRegions();render()})}
+function renderTopics(){makeFilters(document.getElementById("topics"),[["all","全部主題"],...Object.entries(topics)],()=>state.topic,id=>{state.topic=id;renderTopics();render()})}
+renderRegions();renderTopics();
 document.getElementById("search").addEventListener("input",e=>{state.query=e.target.value;render()});
 document.getElementById("sort").addEventListener("change",render);
 render();
