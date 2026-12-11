@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Collect exhibition announcements from public Google News RSS searches."""
 import datetime as dt
-import email.utils
 import html
 import json
 import re
@@ -23,7 +22,7 @@ FEEDS = [
     ("intl", "telehealth", 'telehealth OR telemedicine OR "remote healthcare"'),
     ("intl", "smart", '"smart healthcare" OR "digital health" OR medtech'),
 ]
-EVENT_WORDS = ("展覽", "博覽會", "展會", "展出", "expo", "exhibition", "trade show", "fair")
+EVENT_WORDS = ("展覽", "博覽會", "展會", "expo", "exhibition", "trade show", "trade fair")
 TOPIC_WORDS = {
     "assistive": ("輔具", "輔助科技", "復健器材", "assistive", "rehabilitation", "mobility aids"),
     "care": ("長照", "長期照護", "銀髮照護", "long-term care", "eldercare", "care technology"),
@@ -38,15 +37,6 @@ def plain(text):
 def child_text(node, name):
     child = node.find(name)
     return plain(child.text) if child is not None and child.text else ""
-
-def normalise_date(value):
-    try:
-        parsed = email.utils.parsedate_to_datetime(value)
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=dt.timezone.utc)
-        return parsed.astimezone(dt.timezone.utc).isoformat()
-    except (TypeError, ValueError, OverflowError):
-        return value
 
 CN_DATE = re.compile(r"(?P<year>20\d{2})\s*(?:年|[-/.])\s*(?P<month>0?[1-9]|1[0-2])\s*(?:月|[-/.])\s*(?P<day>0?[1-9]|[12]\d|3[01])\s*日?")
 EN_DATE = re.compile(
@@ -103,7 +93,7 @@ def extract_event_date(title, summary):
 def fetch(region, topic, terms):
     language = "zh-TW" if region == "tw" else "en"
     country = "TW" if region == "tw" else "US"
-    event_terms = '"展覽" OR "博覽會" OR "展會" OR expo OR exhibition OR "trade show"'
+    event_terms = '"展覽" OR "博覽會" OR "展會" OR expo OR exhibition OR "trade show" OR "trade fair"'
     query = f'({terms}) ({event_terms})'
     params = urllib.parse.urlencode({"q": query, "hl": language, "gl": country, "ceid": f"{country}:{language}"})
     feed_url = "https://news.google.com/rss/search?" + params
@@ -115,7 +105,7 @@ def fetch(region, topic, terms):
         title = child_text(item, "title")
         summary = child_text(item, "description")
         text = (title + " " + summary).lower()
-        if not any(word.lower() in text for word in EVENT_WORDS):
+        if not any(word.lower() in title.lower() for word in EVENT_WORDS):
             continue
         categories = [key for key, words in TOPIC_WORDS.items() if any(word.lower() in text for word in words)]
         if topic not in categories:
@@ -124,9 +114,8 @@ def fetch(region, topic, terms):
         source = child_text(item, "source") or urllib.parse.urlparse(link).hostname or ""
         event_date, event_start = extract_event_date(title, summary)
         results.append({
-            "title": title, "summary": summary[:360], "url": link, "source": source,
-            "eventDate": event_date, "eventStart": event_start,
-            "published": normalise_date(child_text(item, "pubDate")), "region": region,
+            "title": title, "url": link, "source": source,
+            "eventDate": event_date, "eventStart": event_start, "region": region,
             "categories": sorted(set(categories)),
         })
     return results
