@@ -16,6 +16,10 @@ h1{font-size:clamp(30px,5vw,54px);line-height:1.12;letter-spacing:-.04em;margin:
 main{max-width:1160px;margin:auto;padding:32px 22px 64px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
 .panel h2{font-size:20px;margin:0 0 8px}.panel p{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
+.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
+.filters label{font-size:13px;font-weight:650}
+select{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:10px 12px;font:inherit;font-size:14px;min-width:200px}
+.advanced{font-size:13px;color:var(--green);font-weight:650}
 iframe{display:block;width:100%;height:1160px;border:0;border-radius:10px;background:#fff}
 .keywords{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 0}
 .keyword{background:#e8f0e9;border-radius:999px;padding:7px 11px;font-size:12px;color:var(--green)}
@@ -23,29 +27,49 @@ iframe{display:block;width:100%;height:1160px;border:0;border-radius:10px;backgr
 .note a,.credit a{color:var(--green);font-weight:650}
 .credit{text-align:center;color:var(--muted);font-size:12px;margin:22px 0 0}
 footer{padding:0 22px 32px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:600px){header{padding-top:22px}h1{margin-top:34px}.panel{padding:15px}iframe{height:1160px}}
+@media(max-width:600px){header{padding-top:22px}h1{margin-top:34px}.panel{padding:15px}iframe{height:1160px}.filters select{width:100%}}
 </style>
 </head>
 <body>
 <header>
  <div class="brand">CARE × HEALTH TECH / EXHIBITION RADAR</div>
  <h1>照護科技<br>展覽情報</h1>
- <p class="intro">只整理展覽資訊，不收錄新聞。透過國際展覽查詢平台瀏覽國內外輔具、長照、遠距醫療與智慧醫療相關展覽。</p>
+ <p class="intro">只整理展覽資訊，不收錄新聞。瀏覽國內外輔具、長照、遠距醫療與智慧醫療相關展覽。</p>
 </header>
 <main>
  <section class="panel" aria-labelledby="list-title">
   <h2 id="list-title">國際醫療與健康展覽</h2>
-  <p>展覽清單由 GlobalExpo Hub 提供並每日更新。使用清單內的搜尋功能，輸入展覽名稱或下方中英文主題關鍵字；可點選展覽查看主辦單位與官方網站資訊。</p>
-  <iframe src="https://expoxxx.com/embed/?industry=medical&amp;n=25" title="GlobalExpo Hub 國際醫療健康展覽清單" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <p>清單由 GlobalExpo Hub 提供並每日更新。可按國家篩選，或使用展覽清單內的搜尋框輸入展覽名稱及主題關鍵字。</p>
+  <div class="filters">
+   <label for="country">國家／地區篩選</label>
+   <select id="country" aria-label="依國家篩選展覽">
+    <option value="">全部國家與地區</option>
+    <option value="cn">中國</option><option value="jp">日本</option><option value="kr">韓國</option>
+    <option value="us">美國</option><option value="gb">英國</option><option value="de">德國</option>
+    <option value="sg">新加坡</option><option value="th">泰國</option><option value="vn">越南</option>
+    <option value="au">澳洲</option><option value="in">印度</option><option value="ae">阿聯酋</option>
+   </select>
+   <a class="advanced" href="https://www.expoxxx.com/en/industry/medical/" target="_blank" rel="noopener noreferrer">開啟平台完整搜尋與日期篩選 ↗</a>
+  </div>
+  <iframe id="events" src="https://expoxxx.com/embed/?industry=medical&amp;n=25" title="GlobalExpo Hub 國際醫療健康展覽清單" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   <div class="keywords" aria-label="建議搜尋關鍵字">
    <span class="keyword">輔具：assistive / rehabilitation</span>
    <span class="keyword">長照：long-term care / elderly care</span>
    <span class="keyword">遠距醫療：telehealth / telemedicine</span>
    <span class="keyword">智慧醫療：smart healthcare / digital health</span>
   </div>
-  <aside class="note">本網站僅呈現展覽資訊，不使用新聞資料。清單是平台收錄的醫療健康展覽，並非四個主題的完整分類名錄；請在清單搜尋框輸入關鍵字查找相關活動。展期與詳情請以主辦單位官方公告為準。台灣展覽若未出現在平台清單，可能是平台尚未收錄。</aside>
+  <aside class="note">本網站只呈現展覽資訊，不使用新聞資料。平台收錄的是代表性醫療健康展覽，未必涵蓋全部活動或把上述四個主題分開分類；搜尋關鍵字請使用清單內的搜尋框。完整日期篩選可開啟平台搜尋頁。展期與詳情請以主辦單位官方公告為準。台灣展覽若未出現在平台清單，可能是平台尚未收錄。</aside>
  </section>
  <p class="credit">展覽資料與搜尋服務：<a href="https://www.expoxxx.com/en/industry/medical/" target="_blank" rel="noopener noreferrer">GlobalExpo Hub 醫療與健康展覽目錄 ↗</a></p>
 </main>
 <footer>照護科技展覽情報 · 展覽資料由外部平台即時提供</footer>
+<script>
+const country=document.getElementById("country");
+const events=document.getElementById("events");
+country.addEventListener("change",()=>{
+  const params=new URLSearchParams({industry:"medical",n:"25"});
+  if(country.value) params.set("country",country.value);
+  events.src="https://expoxxx.com/embed/?"+params.toString();
+});
+</script>
 </body></html>
