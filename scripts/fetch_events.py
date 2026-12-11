@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Collect exhibition announcements from public Google News RSS searches."""
 import datetime as dt
+import email.utils
 import html
 import json
 import re
@@ -38,6 +39,15 @@ def child_text(node, name):
     child = node.find(name)
     return plain(child.text) if child is not None and child.text else ""
 
+def normalise_date(value):
+    try:
+        parsed = email.utils.parsedate_to_datetime(value)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc).isoformat()
+    except (TypeError, ValueError, OverflowError):
+        return value
+
 def fetch(region, topic, terms):
     language = "zh-TW" if region == "tw" else "en"
     country = "TW" if region == "tw" else "US"
@@ -62,7 +72,7 @@ def fetch(region, topic, terms):
         source = child_text(item, "source") or urllib.parse.urlparse(link).hostname or ""
         results.append({
             "title": title, "summary": summary[:360], "url": link, "source": source,
-            "published": child_text(item, "pubDate"), "region": region,
+            "published": normalise_date(child_text(item, "pubDate")), "region": region,
             "categories": sorted(set(categories)),
         })
     return results
