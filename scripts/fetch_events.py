@@ -48,6 +48,58 @@ def normalise_date(value):
     except (TypeError, ValueError, OverflowError):
         return value
 
+CN_DATE = re.compile(r"(?P<year>20\d{2})\s*(?:年|[-/.])\s*(?P<month>0?[1-9]|1[0-2])\s*(?:月|[-/.])\s*(?P<day>0?[1-9]|[12]\d|3[01])\s*日?")
+EN_DATE = re.compile(
+    r"(?P<month>January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+"
+    r"(?P<day>\d{1,2})(?:\s*(?:-|–|—|to)\s*(?P<endday>\d{1,2}))?,?\s*(?P<year>20\d{2})",
+    re.IGNORECASE,
+)
+MONTHS = {name.lower(): number for number, name in enumerate(
+    ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"), 1
+)}
+MONTHS.update({name[:3].lower(): number for name, number in MONTHS.copy().items()})
+MONTHS["sept"] = 9
+
+def extract_event_date(title, summary):
+    # Prefer a date range in the headline, then a date range in the summary.
+    for text in (title, summary):
+        chinese = list(CN_DATE.finditer(text))
+        if chinese:
+            first = chinese[0]
+            year, month, day = int(first["year"]), int(first["month"]), int(first["day"])
+            label = f"{year}/{month:02d}/{day:02d}"
+            end = next((m for m in chinese[1:] if re.fullmatch(
+                r"\s*(?:至|到|[-–—~～])\s*", text[first.end():m.start()]
+            )), None)
+            if end:
+                ey, em, ed = int(end["year"]), int(end["month"]), int(end["day"])
+                label += f"–{ey}/{em:02d}/{ed:02d}"
+            elif first.end() < len(text):
+                short = re.match(r"\s*(?:至|到|[-–—~～])\s*(?P<day>0?[1-9]|[12]\d|3[01])\s*日?", text[first.end():])
+                if short:
+                    label += f"–{year}/{month:02d}/{int(short['day']):02d}"
+            try:
+                start = dt.date(year, month, day).isoformat()
+            except ValueError:
+                continue
+            return label, start
+
+        english = EN_DATE.search(text)
+        if english:
+            month_name = english["month"].lower()
+            month = MONTHS.get(month_name, MONTHS.get(month_name[:3]))
+            year, day = int(english["year"]), int(english["day"])
+            try:
+                start = dt.date(year, month, day).isoformat()
+            except ValueError:
+                continue
+            label = f"{english['month'].title()} {day}"
+            if english["endday"]:
+                label += f"–{english['endday']}"
+            label += f", {year}"
+            return label, start
+    return "", ""
+
 def fetch(region, topic, terms):
     language = "zh-TW" if region == "tw" else "en"
     country = "TW" if region == "tw" else "US"
@@ -70,8 +122,10 @@ def fetch(region, topic, terms):
             categories.append(topic)
         link = child_text(item, "link")
         source = child_text(item, "source") or urllib.parse.urlparse(link).hostname or ""
+        event_date, event_start = extract_event_date(title, summary)
         results.append({
             "title": title, "summary": summary[:360], "url": link, "source": source,
+            "eventDate": event_date, "eventStart": event_start,
             "published": normalise_date(child_text(item, "pubDate")), "region": region,
             "categories": sorted(set(categories)),
         })
