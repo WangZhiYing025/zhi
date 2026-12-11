@@ -1,0 +1,52 @@
+name: Update and deploy exhibition listings
+
+on:
+  schedule:
+    # Twice daily, away from the busiest top-of-hour times (UTC).
+    - cron: "17 0,12 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "scripts/**"
+      - ".github/workflows/deploy.yml"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Collect announcements
+        run: python3 scripts/fetch_events.py
+      - name: Commit refreshed data
+        run: |
+          if ! git diff --quiet -- data/events.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/events.json
+            git commit -m "Refresh exhibition announcements"
+            git push
+          fi
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+      - name: Publish site
+        id: deployment
+        uses: actions/deploy-pages@v4
