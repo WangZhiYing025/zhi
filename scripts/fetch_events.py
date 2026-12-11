@@ -16,10 +16,10 @@ FEEDS = [
     ("tw", "assistive", '"輔具" OR "輔助科技" OR "復健器材"'),
     ("tw", "care", '"長照" OR "長期照護" OR "銀髮照護"'),
     ("tw", "telehealth", '"遠距醫療" OR "遠距照護" OR "遠距健康"'),
-    ("tw", "smart", '"智慧醫療" OR "智慧醫療展" OR "數位健康"'),
+    ("tw", "smart", '"智慧醫療" OR "數位健康"'),
     ("intl", "assistive", '"assistive technology" OR "rehabilitation equipment" OR "mobility aids"'),
     ("intl", "care", '"long-term care" OR eldercare OR "care technology"'),
-    ("intl", "telehealth", "telehealth OR telemedicine OR "remote healthcare"'),
+    ("intl", "telehealth", 'telehealth OR telemedicine OR "remote healthcare"'),
     ("intl", "smart", '"smart healthcare" OR "digital health" OR medtech'),
 ]
 EVENT_WORDS = ("展覽", "博覽會", "展會", "展出", "expo", "exhibition", "trade show", "fair")
@@ -29,43 +29,42 @@ TOPIC_WORDS = {
     "telehealth": ("遠距醫療", "遠距照護", "遠距健康", "telehealth", "telemedicine", "remote healthcare"),
     "smart": ("智慧醫療", "數位健康", "smart healthcare", "digital health", "medtech"),
 }
-TAG = "{http://www.w3.org/2005/Atom}entry"
 
 def plain(text):
     text = re.sub(r"<[^>]+>", " ", html.unescape(text or ""))
     return re.sub(r"\s+", " ", text).strip()
 
-def get(entry, name):
-    node = entry.find("{http://www.w3.org/2005/Atom}" + name)
-    return node.text.strip() if node is not None and node.text else ""
+def child_text(node, name):
+    child = node.find(name)
+    return plain(child.text) if child is not None and child.text else ""
 
 def fetch(region, topic, terms):
     language = "zh-TW" if region == "tw" else "en"
     country = "TW" if region == "tw" else "US"
-    query = f'({terms}) (展覽 OR 博覽會 OR 展會 OR expo OR exhibition OR "trade show")'
+    event_terms = '"展覽" OR "博覽會" OR "展會" OR expo OR exhibition OR "trade show"'
+    query = f'({terms}) ({event_terms})'
     params = urllib.parse.urlencode({"q": query, "hl": language, "gl": country, "ceid": f"{country}:{language}"})
-    url = "https://news.google.com/rss/search?" + params
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; ExhibitionRadar/1.0)"})
+    feed_url = "https://news.google.com/rss/search?" + params
+    request = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0 (compatible; ExhibitionRadar/1.0)"})
     with urllib.request.urlopen(request, timeout=30) as response:
         root = ET.fromstring(response.read())
-    entries = root.findall(TAG)
     results = []
-    for entry in entries:
-        title = plain(get(entry, "title"))
-        summary = plain(get(entry, "content")) or plain(get(entry, "summary"))
+    for item in root.findall("./channel/item"):
+        title = child_text(item, "title")
+        summary = child_text(item, "description")
         text = (title + " " + summary).lower()
         if not any(word.lower() in text for word in EVENT_WORDS):
             continue
-        cats = [key for key, words in TOPIC_WORDS.items() if any(w.lower() in text for w in words)]
-        if topic not in cats:
-            cats.append(topic)
-        link = entry.find("{http://www.w3.org/2005/Atom}link")
-        url = link.attrib.get("href", "") if link is not None else ""
-        source = entry.find("{http://www.w3.org/2005/Atom}source")
-        source_name = source.text.strip() if source is not None and source.text else urllib.parse.urlparse(url).hostname or ""
-        published = get(entry, "published") or get(entry, "updated")
-        results.append({"title": title, "summary": summary[:360], "url": url, "source": source_name,
-                        "published": published, "region": region, "categories": sorted(set(cats))})
+        categories = [key for key, words in TOPIC_WORDS.items() if any(word.lower() in text for word in words)]
+        if topic not in categories:
+            categories.append(topic)
+        link = child_text(item, "link")
+        source = child_text(item, "source") or urllib.parse.urlparse(link).hostname or ""
+        results.append({
+            "title": title, "summary": summary[:360], "url": link, "source": source,
+            "published": child_text(item, "pubDate"), "region": region,
+            "categories": sorted(set(categories)),
+        })
     return results
 
 def main():
@@ -74,15 +73,18 @@ def main():
     for region, topic, terms in FEEDS:
         try:
             for item in fetch(region, topic, terms):
-                if item["url"]:
-                    if item["url"] in by_url:
-                        by_url[item["url"]]["categories"] = sorted(set(by_url[item["url"]]["categories"] + item["categories"]))
-                    else:
-                        by_url[item["url"]] = item
+                if not item["url"]:
+                    continue
+                if item["url"] in by_url:
+                    by_url[item["url"]]["categories"] = sorted(
+                        set(by_url[item["url"]]["categories"] + item["categories"])
+                    )
+                else:
+                    by_url[item["url"]] = item
             time.sleep(1)
         except Exception as exc:
             failures.append(f"{region}/{topic}: {exc}")
-    items = sorted(by_url.values(), key=lambda x: x.get("published", ""), reverse=True)
+    items = sorted(by_url.values(), key=lambda entry: entry.get("published", ""), reverse=True)
     if failures:
         print("Some feeds failed: " + "; ".join(failures))
     if not items:
